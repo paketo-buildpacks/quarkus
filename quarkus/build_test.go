@@ -42,6 +42,9 @@ func testBuild(t *testing.T, context spec.G, it spec.S) {
 		Expect(allSet(layer.BuildEnvironment,
 			"BP_MAVEN_BUILT_ARTIFACT.default",
 			"BP_MAVEN_BUILD_ARGUMENTS.default")).To(Equal(true))
+		Expect(layer.BuildEnvironment["BP_MAVEN_BUILD_ARGUMENTS.default"]).To(And(
+			ContainSubstring("-Dquarkus.package.type=fast-jar"),
+			ContainSubstring("-Dquarkus.package.jar.type=fast-jar")))
 	})
 
 	it("sets envvars for native build", func() {
@@ -66,6 +69,10 @@ func testBuild(t *testing.T, context spec.G, it spec.S) {
 			"BP_MAVEN_BUILD_ARGUMENTS.default",
 			"BP_NATIVE_IMAGE_BUILD_ARGUMENTS_FILE.default",
 			"BP_NATIVE_IMAGE_BUILT_ARTIFACT.default")).To(Equal(true))
+		Expect(layer.BuildEnvironment["BP_MAVEN_BUILD_ARGUMENTS.default"]).To(And(
+			ContainSubstring("-Dquarkus.package.type=native-sources"),
+			ContainSubstring("-Dquarkus.native.enabled=true"),
+			ContainSubstring("-Dquarkus.native.sources-only=true")))
 		t.Log(layer)
 	})
 

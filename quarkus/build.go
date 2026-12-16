@@ -51,14 +51,15 @@ type quarkusEnvVarLayer struct {
 
 func (q *quarkusEnvVarLayer) Contribute(layer libcnb.Layer) (libcnb.Layer, error) {
 	layer.Build = true
+	// Quarkus 3.8 only knows quarkus.package.type and Quarkus 4 only its replacements, so both are passed
 	if q.isNativeBuild {
-		layer.BuildEnvironment.Default("BP_MAVEN_BUILD_ARGUMENTS", "package -DskipTests=true -Dmaven.javadoc.skip=true -Dquarkus.package.type=native-sources")
+		layer.BuildEnvironment.Default("BP_MAVEN_BUILD_ARGUMENTS", "package -DskipTests=true -Dmaven.javadoc.skip=true -Dquarkus.package.type=native-sources -Dquarkus.native.enabled=true -Dquarkus.native.sources-only=true")
 		layer.BuildEnvironment.Default("BP_MAVEN_BUILT_ARTIFACT", "target/native-sources/*")
 		layer.BuildEnvironment.Default("BP_NATIVE_IMAGE_BUILD_ARGUMENTS_FILE", "native-image.args")
 		layer.BuildEnvironment.Default("BP_NATIVE_IMAGE_BUILT_ARTIFACT", "*-runner.jar")
 	} else {
 		layer.BuildEnvironment.Default("BP_MAVEN_BUILT_ARTIFACT", "target/quarkus-app/lib/ target/quarkus-app/*.jar target/quarkus-app/app/ target/quarkus-app/quarkus/")
-		layer.BuildEnvironment.Default("BP_MAVEN_BUILD_ARGUMENTS", "package -DskipTests=true -Dmaven.javadoc.skip=true -Dquarkus.package.type=fast-jar")
+		layer.BuildEnvironment.Default("BP_MAVEN_BUILD_ARGUMENTS", "package -DskipTests=true -Dmaven.javadoc.skip=true -Dquarkus.package.type=fast-jar -Dquarkus.package.jar.type=fast-jar")
 	}
 
 	return layer, nil
