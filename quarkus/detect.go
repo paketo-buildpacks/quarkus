@@ -53,6 +53,7 @@ func (d Detect) Detect(context libcnb.DetectContext) (libcnb.DetectResult, error
 		} `xml:"dependencies>dependency"`
 		Properties struct {
 			QuarkusPlatformArtifactID string `xml:"quarkus.platform.artifact-id"`
+			QuarkusPlatformVersion    string `xml:"quarkus.platform.version"`
 		} `xml:"properties"`
 	}{}
 
@@ -80,7 +81,7 @@ func (d Detect) Detect(context libcnb.DetectContext) (libcnb.DetectResult, error
 					{Name: "quarkus"},
 				},
 				Requires: []libcnb.BuildPlanRequire{
-					{Name: "quarkus"},
+					{Name: "quarkus", Metadata: map[string]interface{}{"version": project.Properties.QuarkusPlatformVersion}},
 				},
 			},
 		},
